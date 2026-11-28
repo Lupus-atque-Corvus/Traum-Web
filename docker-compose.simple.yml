@@ -1,0 +1,15 @@
+# Variante ohne Caddy: nur die App auf 127.0.0.1:3000.
+# Davor muss ein eigener Reverse-Proxy mit HTTPS laufen (nginx, Traefik, Nginx Proxy Manager ...).
+services:
+  app:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      TRUST_PROXY: "1"
+    volumes:
+      - appdata:/app/data
+    ports:
+      - "127.0.0.1:3000:3000"
+volumes:
+  appdata:
