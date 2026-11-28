@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>Traum Training</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#1a1d30">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="stylesheet" href="/style.css">
+<script src="/chart.umd.js"></script>
+</head>
+<body>
+<header class="top">
+  <div class="tbar">TRAUM TRAINING</div>
+  <div class="lcdwin">
+    <div class="clock" id="clock">00:00</div>
+    <div class="spec" aria-hidden="true"><i style="height:35%"></i><i style="height:70%"></i><i style="height:50%"></i><i style="height:90%"></i><i style="height:60%"></i><i style="height:40%"></i><i style="height:80%"></i><i style="height:55%"></i><i style="height:30%"></i><i style="height:65%"></i></div>
+    <div class="lcdtxt"><div>Training, Ernährung, Verlauf</div><div class="mini"><span id="syncl">OFFLINE</span><span class="who" id="whoami" onclick="openAccount()">KONTO</span></div></div>
+  </div>
+</header>
+<nav class="tabs">
+  <button id="tab-plan" class="active">Plan</button>
+  <button id="tab-nutri">Ernährung</button>
+  <button id="tab-cook">Kochen</button>
+  <button id="tab-hist">Verlauf</button>
+</nav>
+<main>
+  <section id="view-plan"></section>
+  <section id="view-nutri" style="display:none;"></section>
+  <section id="view-cook" style="display:none;"></section>
+  <section id="view-hist" style="display:none;"></section>
+</main>
+<footer class="foot"><div class="stripes"></div><div class="fl">Traum Training | 4 Sätze à 8-12 Wiederholungen</div></footer>
+
+<div class="modal-bg" id="modal-bg" onclick="if(event.target===this) closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modal-title"></h2>
+      <button class="modal-close" onclick="closeModal()">X</button>
+    </div>
+    <div class="pose-wrap" id="modal-pose"></div>
+    <div class="cue" id="modal-cue"></div>
+    <a class="yt-link" id="modal-yt" href="#" target="_blank" rel="noopener">Video-Beispiele auf YouTube suchen</a>
+  </div>
+</div>
+
+<div class="auth" id="auth">
+  <div class="authwin">
+    <div class="tbar">Anmeldung</div>
+    <div class="cb">
+      <label>Name<input id="au_name" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="32"></label>
+      <label>Passwort<input id="au_pw" type="password" autocomplete="current-password" maxlength="200" onkeydown="if(event.key==='Enter') authSubmit('login')"></label>
+      <label id="au_inv_wrap" style="display:none">Einladungscode<input id="au_inv" type="text" autocomplete="off" maxlength="100"></label>
+      <div class="authmsg" id="au_msg">Verbinde ...</div>
+      <div class="authrow"><button onclick="authSubmit('login')">Anmelden</button><button id="au_reg" onclick="authSubmit('register')">Neues Konto</button></div>
+      <div class="hint">Neues Konto: Name 3 bis 32 Zeichen, Passwort mindestens 10 Zeichen. Das Passwort wird schon im Browser umgerechnet. Es gibt kein Zurücksetzen per E-Mail: Bei vergessenem Passwort muss das Konto gelöscht und neu angelegt werden, die Daten sind dann weg.</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-bg" id="acct-bg" onclick="if(event.target===this) closeAccount()">
+  <div class="modal">
+    <div class="modal-head"><h2>Konto</h2><button class="modal-close" onclick="closeAccount()">X</button></div>
+    <div class="cb acct">
+      <div class="macros">Angemeldet als <b id="acct-user"></b>. Deine Daten liegen verschlüsselt auf dem Server.</div>
+      <h4>Passwort ändern</h4>
+      <label>Aktuelles Passwort<input id="ac_old" type="password" autocomplete="current-password" maxlength="200"></label>
+      <label>Neues Passwort (mindestens 10 Zeichen)<input id="ac_new" type="password" autocomplete="new-password" maxlength="200"></label>
+      <button class="act" onclick="changePassword()">Passwort ändern</button>
+      <h4>Abmelden</h4>
+      <button class="act" onclick="doLogout()">Abmelden</button>
+      <h4 class="danger">Konto löschen</h4>
+      <label>Passwort zur Bestätigung<input id="ac_del" type="password" autocomplete="current-password" maxlength="200"></label>
+      <button class="act danger" onclick="deleteAccount()">Konto und alle Daten löschen</button>
+      <div class="authmsg" id="acct-msg" style="margin-top:10px"></div>
+    </div>
+  </div>
+</div>
+
+<button class="timer-fab" id="timer-fab" onclick="openTimer()"><span id="fab-label">Timer</span></button>
+
+<div class="modal-bg" id="timer-bg" onclick="if(event.target===this) closeTimerPanel()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>Pausen-Timer</h2>
+      <button class="modal-close" onclick="closeTimerPanel()">X</button>
+    </div>
+    <div class="timer-display" id="timer-display">01:30</div>
+    <div class="timer-presets">
+      <button onclick="setTimer(30)">30s</button>
+      <button onclick="setTimer(60)">60s</button>
+      <button onclick="setTimer(90)">90s</button>
+      <button onclick="setTimer(120)">120s</button>
+      <button onclick="setTimer(180)">3 min</button>
+    </div>
+    <div class="timer-controls">
+      <button class="start" id="timer-startbtn" onclick="toggleTimer()">Start</button>
+      <button class="reset" onclick="resetTimer()">Reset</button>
+    </div>
+  </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>
