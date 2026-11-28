@@ -1,0 +1,11 @@
+{
+  "name": "traum-training",
+  "version": "1.0.0",
+  "description": "Trainings- und Ernährungs-Tracker mit Nutzerkonten (ohne Fremdpakete)",
+  "private": true,
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning server.js",
+    "admin": "node --disable-warning=ExperimentalWarning admin.js"
+  }
+}
